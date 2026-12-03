@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql-from-backend-only
+spec:
+  podSelector:
+    matchLabels:
+      app: spendwise-mysql
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: spendwise-backend
+        - podSelector:
+            matchLabels:
+              app: spendwise-migrate
+      ports:
+        - protocol: TCP
+          port: 3306

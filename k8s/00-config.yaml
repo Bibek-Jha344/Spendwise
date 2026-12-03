@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spendwise-config
+data:
+  ENVIRONMENT: "production"
+  DB_HOST: "mysql"
+  DB_NAME: "spendwise"
+  DB_USER: "spendwise"
+  CORS_ORIGINS: '["https://spendwise.example.com"]'
+  COOKIE_SECURE: "true"
