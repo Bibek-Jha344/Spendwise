@@ -109,23 +109,39 @@ spendwise/
 
 ## 🚀 Getting Started
 
-### Option 1: Run Locally with Docker Compose (Recommended)
-Make sure you have **Docker** and **Docker Compose** installed.
+### Option 1: Run Locally with Docker Compose
+Make sure Docker Desktop is installed and running.
 
-```bash
-# 1. Clone the repository
-git clone https://github.com
-cd spendwise
-
-# 2. Spin up Frontend, FastAPI Backend, and MySQL (with sample seed data)
-docker-compose up --build
+```powershell
+docker compose up --build
 ```
-* **Frontend UI:** `http://localhost:3000`
-* **Interactive API Docs (Swagger):** `http://localhost:8000/docs`
+Open `http://localhost:8080`. The local demo account is `demo@example.com` / `SpendWiseDemo!`.
+
+### Option 2: Run Locally Without Docker
+Use SQLite for local development. Run the backend commands in one terminal:
+
+```powershell
+cd backend
+python -m pip install -r requirements.txt
+$env:DATABASE_URL = "sqlite:///./spendwise.local.db"
+python -m alembic upgrade head
+python -m app.seed
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, start the frontend:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The Vite development server proxies API calls to the local backend. The local demo account is `demo@example.com` / `SpendWiseDemo!`.
 
 ---
 
-### Option 2: Deploy to Kubernetes (Minikube / Docker Desktop)
+### Option 3: Deploy to Kubernetes (Minikube / Docker Desktop)
 
 ```bash
 # 1. Apply Secrets and ConfigMaps
@@ -146,6 +162,24 @@ kubectl apply -f k8s/ingress.yaml
 # Verify all pods are running
 kubectl get pods
 ```
+
+---
+
+## Deploy Frontend and Backend to Vercel
+
+The root `vercel.json` configures the Vite frontend and FastAPI backend as Vercel Services. The frontend and `/api/*` routes share one deployment domain. In the Vercel project's Settings, set **Root Directory** to the repository root (`.`), not `frontend`, so Vercel reads `vercel.json`. Do not set `VITE_API_URL`; the frontend uses `/api/v1` on the same domain.
+
+The API requires a persistent, network-accessible MySQL database. Add these environment variables to the Vercel project before deploying:
+
+- `ENVIRONMENT=production`
+- `SECRET_KEY` set to a long, random value
+- `DATABASE_URL` set to the MySQL SQLAlchemy connection URL
+- `COOKIE_SECURE=true`
+- `COOKIE_SAMESITE=strict`
+
+Use a separate database for Preview deployments. The backend build runs Alembic migrations against the configured database. Production sign-up is available; the local demo account is not created automatically in production.
+
+After deployment, add the custom domain to the Vercel project and set the DNS records Vercel specifies at its registrar. DNS must be active and verified before HTTPS will work.
 
 ---
 

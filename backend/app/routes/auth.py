@@ -20,7 +20,7 @@ def set_refresh_cookie(response: Response, token: str) -> None:
         value=token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="strict",
+        samesite=settings.cookie_samesite,
         max_age=settings.refresh_token_days * 24 * 60 * 60,
         path="/api/v1/auth",
     )

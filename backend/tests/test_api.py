@@ -2,6 +2,8 @@ from datetime import date
 
 from fastapi.testclient import TestClient
 
+from app.config import settings
+
 
 def create_user(client: TestClient, email: str) -> dict[str, str]:
     response = client.post(
@@ -24,6 +26,46 @@ def test_logout_clears_refresh_cookie(client: TestClient):
     assert response.status_code == 204
     assert 'refresh_token=""' in response.headers["set-cookie"]
     assert "Max-Age=0" in response.headers["set-cookie"]
+
+
+def test_login_returns_access_token_and_refresh_cookie(client: TestClient):
+    create_user(client, "login@example.com")
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": "login@example.com", "password": "secure-password-123"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["user"]["email"] == "login@example.com"
+    assert response.json()["access_token"]
+    assert "httponly" in response.headers["set-cookie"].lower()
+
+
+def test_login_rejects_incorrect_password(client: TestClient):
+    create_user(client, "login-failure@example.com")
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": "login-failure@example.com", "password": "incorrect-password"},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["error"]["message"] == "Email or password is incorrect"
+
+
+def test_signup_uses_configured_cross_site_refresh_cookie(client: TestClient, monkeypatch):
+    monkeypatch.setattr(settings, "cookie_secure", True)
+    monkeypatch.setattr(settings, "cookie_samesite", "none")
+
+    response = client.post(
+        "/api/v1/auth/signup",
+        json={"email": "cross-site@example.com", "password": "secure-password-123"},
+    )
+
+    assert response.status_code == 201
+    assert "secure" in response.headers["set-cookie"].lower()
+    assert "samesite=none" in response.headers["set-cookie"].lower()
 
 
 def test_expense_crud_is_scoped_to_authenticated_user(client: TestClient):
