@@ -109,23 +109,43 @@ spendwise/
 
 ## 🚀 Getting Started
 
-### Option 1: Run Locally with Docker Compose (Recommended)
-Make sure you have **Docker** and **Docker Compose** installed.
+### Option 1: Run Locally Without Docker
 
-```bash
-# 1. Clone the repository
-git clone https://github.com
-cd spendwise
+This uses SQLite for local development, so MySQL and Docker are not required. Run the backend in one PowerShell terminal:
 
-# 2. Spin up Frontend, FastAPI Backend, and MySQL (with sample seed data)
-docker-compose up --build
+```powershell
+cd C:\Users\Bibek\Desktop\Spendwise\backend
+python -m pip install -r requirements.txt
+$env:DATABASE_URL = "sqlite:///./spendwise.local.db"
+python -m alembic upgrade head
+python -m app.seed
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-* **Frontend UI:** `http://localhost:3000`
-* **Interactive API Docs (Swagger):** `http://localhost:8000/docs`
+
+In a second PowerShell terminal, start the frontend:
+
+```powershell
+cd C:\Users\Bibek\Desktop\Spendwise\frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Sign in with `demo@example.com` / `SpendWiseDemo!`. The API docs are available at `http://localhost:8000/docs`. Stop each server with `Ctrl+C`.
+
+### Option 2: Run with Docker Compose
+
+Use this option if Docker Desktop is installed and running:
+
+```powershell
+cd C:\Users\Bibek\Desktop\Spendwise
+docker compose up --build
+```
+
+Open `http://localhost:8080`. Stop the containers with `Ctrl+C`.
 
 ---
 
-### Option 2: Deploy to Kubernetes (Minikube / Docker Desktop)
+### Option 3: Deploy to Kubernetes (Minikube / Docker Desktop)
 
 ```bash
 # 1. Apply Secrets and ConfigMaps

@@ -17,7 +17,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
-    if (error.response?.status !== 401 || !original || original._retry || original.url?.includes("/auth/refresh")) {
+    const isAuthenticationRequest = original?.url?.includes("/auth/login")
+      || original?.url?.includes("/auth/signup")
+      || original?.url?.includes("/auth/refresh");
+    if (error.response?.status !== 401 || !original || original._retry || isAuthenticationRequest) {
       return Promise.reject(error);
     }
 
